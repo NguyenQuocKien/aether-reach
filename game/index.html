@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aether Reach — The Last Wayfinder</title>
+    <link rel="stylesheet" href="./styles/aether-ui.css" />
+  </head>
+  <body>
+    <main id="game-stage">
+      <canvas id="world-canvas" aria-label="Aether Reach 3D Open World Canvas"></canvas>
+      <canvas id="overlay-canvas" aria-hidden="true"></canvas>
+
+      <section id="hud-root" hidden>
+        <div class="panel hud-top-left">
+          <div class="region-row">
+            <span id="hud-region-name">Solhaven Quay</span>
+            <span id="hud-region-sub">Last Harbor of the Wayfinders</span>
+          </div>
+          <div id="hud-quest-title">Patch the Damaged Skiff</div>
+          <div id="hud-quest-detail">Gather crystals along Solhaven Quay</div>
+          <div id="hud-quest-chips" hidden></div>
+          <div id="hud-beacon-pips"></div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="panel minimap-wrap">
+            <canvas id="minimap-canvas" width="144" height="144" title="Open Sea Chart [M]"></canvas>
+            <div id="hud-mode-badge">On Foot · Skiff Damaged</div>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-open-map" class="icon-btn" type="button" title="Sea Chart [M]">
+              <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>M</span>
+            </button>
+            <button id="btn-summon-skiff" class="icon-btn" type="button" title="Summon Skiff at Dock [B]">
+              <svg viewBox="0 0 24 24"><path d="M3 16l3 4h12l3-4H3zM12 4v12M12 4l6 8h-6"/></svg><span>B</span>
+            </button>
+            <button id="btn-toggle-mute" class="icon-btn" type="button" title="Toggle Audio [V]">
+              <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span>V</span>
+            </button>
+            <button id="btn-toggle-help" class="icon-btn" type="button" title="Controls Hint [?]">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .8c0 1.7-2.5 2-2.5 3.7M12 17h.01"/></svg><span>?</span>
+            </button>
+            <button id="btn-open-pause" class="icon-btn" type="button" title="Pause Menu [Esc]">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Esc</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-bottom-center">
+          <div class="panel resource-bar" aria-label="Gathered Resources">
+            <div class="res-slot" title="Tideglass — Shatterglass Coast">
+              <svg viewBox="0 0 24 24"><polygon points="12,2 21,12 12,22 3,12" fill="#46e2d6" stroke="#0d2230" stroke-width="1.6"/></svg>
+              <span class="res-name">Tideglass</span><span id="res-tideglass" class="res-val">0</span>
+            </div>
+            <div class="res-slot" title="Heartamber — Whisperbough Woods">
+              <svg viewBox="0 0 24 24"><polygon points="12,2 20,7 20,17 12,22 4,17 4,7" fill="#f5b342" stroke="#0d2230" stroke-width="1.6"/></svg>
+              <span class="res-name">Heartamber</span><span id="res-heartamber" class="res-val">0</span>
+            </div>
+            <div class="res-slot" title="Glowspore — Mireglow Fen">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#7bf2c3" stroke="#0d2230" stroke-width="1.6"/></svg>
+              <span class="res-name">Glowspore</span><span id="res-glowspore" class="res-val">0</span>
+            </div>
+            <div class="res-slot" title="Skyshard — Windspire Crags">
+              <svg viewBox="0 0 24 24"><polygon points="12,2 22,20 2,20" fill="#c79dff" stroke="#0d2230" stroke-width="1.6"/></svg>
+              <span class="res-name">Skyshard</span><span id="res-skyshard" class="res-val">0</span>
+            </div>
+          </div>
+          <div id="hud-controls-strip" class="controls-strip">
+            WASD / Click Move &middot; Hold Mouse Steer &middot; Q/R or Right-Drag Camera &middot; E / Click Interact &middot; M Chart &middot; B Skiff
+          </div>
+        </div>
+
+        <aside id="dialogue-box" class="panel" hidden>
+          <div class="dlg-header"><span id="dlg-speaker">Elder Maren</span><span id="dlg-role">Harbor Keeper</span></div>
+          <p id="dlg-line"></p>
+          <p id="dlg-tip"></p>
+          <div id="dlg-upgrades" hidden></div>
+          <div class="dlg-footer"><button id="btn-dlg-close" class="hud-btn" type="button">Continue [E / Esc]</button></div>
+        </aside>
+      </section>
+
+      <section id="title-overlay" class="overlay-backdrop">
+        <div class="title-card">
+          <div class="title-kicker">Open-World Archipelago Expedition</div>
+          <h1>Aether Reach</h1>
+          <div class="title-sub">The Last Wayfinder</div>
+          <p class="title-desc">
+            Sail and explore five original island biomes — harbor, turquoise coast, amber woods,
+            luminous fen, and wind-carved crags. Gather crystals, catch Aether winds, and restore the
+            three Ancient Lighthouses to break the Pale Drift.
+          </p>
+          <div class="btn-row">
+            <button id="btn-start-voyage" class="primary-btn" type="button">Set Sail</button>
+            <button id="btn-continue-saved" class="secondary-btn" type="button" hidden>Continue Voyage</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="world-map-modal" class="overlay-backdrop" hidden>
+        <div class="map-shell">
+          <div class="modal-header">
+            <h2>Archipelago Sea Chart — Aether Reach</h2>
+            <div class="btn-row">
+              <button id="btn-map-zoom-in" class="hud-btn" type="button">+</button>
+              <button id="btn-map-zoom-out" class="hud-btn" type="button">&minus;</button>
+              <button id="btn-map-clear-wp" class="hud-btn" type="button">Clear Waypoint</button>
+              <button id="btn-map-close" class="hud-btn" type="button">Close [M / Esc]</button>
+            </div>
+          </div>
+          <div class="map-body">
+            <canvas id="world-map-canvas" width="600" height="500"></canvas>
+            <div id="world-map-legend"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pause-modal" class="overlay-backdrop" hidden>
+        <div class="dialog-card">
+          <h2>Voyage Paused</h2>
+          <p>Play with keyboard (WASD + E + M) or mouse (click to move/interact, hold to steer) seamlessly at any time.</p>
+          <div class="volume-row">
+            <label for="audio-volume-slider">Master Volume</label>
+            <input id="audio-volume-slider" type="range" min="0" max="100" value="70" />
+          </div>
+          <div class="btn-row">
+            <button id="btn-resume" class="primary-btn" type="button">Resume</button>
+            <button id="btn-unstuck" class="secondary-btn" type="button">Safe Unstuck (Nearest Dock)</button>
+            <button id="btn-reset-game" class="secondary-btn" type="button">New Voyage</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="victory-modal" class="overlay-backdrop" hidden>
+        <div class="dialog-card">
+          <div class="title-kicker">The Great Convergence</div>
+          <h2>Aether Reach Restored!</h2>
+          <p>All three Ancient Lighthouses blaze across the archipelago and converge upon Solhaven Quay. The sea lanes are open once more.</p>
+          <div id="victory-stats" class="stats-grid"></div>
+          <div class="btn-row">
+            <button id="btn-victory-explore" class="primary-btn" type="button">Continue Exploring</button>
+            <button id="btn-victory-replay" class="secondary-btn" type="button">New Voyage</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
